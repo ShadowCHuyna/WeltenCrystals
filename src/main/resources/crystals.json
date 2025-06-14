@@ -1,0 +1,122 @@
+{
+    "rangs": {
+        "D": 5,
+        "C": 10,
+        "B": 15,
+        "A": 20,
+        "S": 25,
+        "S+": 30
+    },
+    "negativeEffects": {
+        "10": {
+            "attributes": {
+                "SCALE": -1,
+                "MOVEMENT_SPEED": 2
+            },
+            "effects": {
+                "SLOWNESS": 1
+            }
+        },
+        "20": {
+            "attributes": {
+                "SCALE": -1
+            },
+            "effects": {
+                "SLOWNESS": 1,
+                "HASTE": 1
+            }
+        }
+    },
+    "crystals": [
+        {
+            "id":   "test_base_crystal",
+            "displayName": "тестовый base кристал",
+            "lore": "тестовый кал\nебаный картофель",
+            "material": "EMERALD",
+            "rang": "D",
+            "steal": false
+        },
+        {
+            "id": "test_crystal",
+            "displayName": "тестовый кристал",
+            "lore": "тестовый кал\nебаный картофель",
+            "material": "EMERALD",
+            "rang": "D",
+            "steal": true,
+            
+            "reception": {
+                "type": "mutation",
+                "masterCrystal": "test_base_crystal",
+
+                "conditions": [
+                    {
+                        "type": "blocks",
+                        "material": "DIRT",
+                        "action": "click",
+                        "count": 1
+                    },
+                    {
+                        "type": "blocks",
+                        "material": "DIRT",
+                        "action": "placement",
+                        "count": 1
+                    },
+                    {
+                        "type": "blocks",
+                        "material": "DIRT",
+                        "action": "destroy",
+                        "count": 1
+                    },
+
+                    {
+                        "type": "WALKING",
+                        "distance": 2
+                    },
+                    {
+                        "type": "WALKING",
+                        "material": "DIRT",
+                        "distance": 2
+                    },
+
+                    {
+                        "type": "damage",
+                        "direction": "e2p",
+                        "entity": "TNT",
+                        "damage": 1
+                    }
+                ]
+            },
+
+            "attributes": {
+                "ARMOR": 7,
+                "MOVEMENT_SPEED": 10
+            },
+            "effects": {
+                "SLOWNESS": 1,
+                "HASTE": 1    
+            }
+        },
+        {
+            "id":   "test_alchim_crystal",
+            "displayName": "тестовый алхикал кристал",
+            "lore": "тестовый кал\nебаный картофель",
+            "material": "EMERALD",
+            "rang": "D",
+            "steal": true,
+
+            "reception": {
+                "type": "alchemy",
+                "typeOfBoiler": "water",
+                "ingredients": {
+                    "test_base_crystal": 1,
+                    "test_crystal": 1,
+                    "REDSTONE": 1
+                }
+            },
+
+            "effects": {
+                "HASTE": 1    
+            }
+        }
+    ]
+}

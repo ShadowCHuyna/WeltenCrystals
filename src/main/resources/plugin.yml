@@ -1,0 +1,18 @@
+name: WeltenCrystals
+version: '0.33b'
+main: com.sch.WeltenCrystals
+api-version: '1.21'
+authors: [ sch ]
+description: plugin for Welten 3 - WeltenCrystals
+commands:
+  givecrystal:
+    usage: /givecrystal
+    permission: welten.crystal.give
+
+  reloadcrystals:
+    usage: /reloadcrystals
+    permission: welten.crystal.reload
+  
+  crystals:
+    usage: /crystals 
+    permission: welten.crystal.crystals
