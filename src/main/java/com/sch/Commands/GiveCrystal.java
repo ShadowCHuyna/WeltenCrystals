@@ -15,7 +15,7 @@ public class GiveCrystal implements CommandExecutor{
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String @NotNull [] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage("§cТолько игрок может выбрать расу.");
+            sender.sendMessage("§cТолько игрок может взять кристал.");
             return true;
         }
 
@@ -24,8 +24,12 @@ public class GiveCrystal implements CommandExecutor{
             return true;
         }
 
-        System.out.println(args);
+        // System.out.println(args);
         Crystal crystal = crystalManager.GetCrystalByID(args[0]);
+        if(crystal==null){
+            sender.sendMessage("§c<crystal_id> дебильный");
+            return false;
+        }
         Player player = (Player)sender;
         player.getInventory().addItem(crystal.toItemStack());
         return true;

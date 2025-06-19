@@ -20,3 +20,15 @@ commands:
   listcrystal:
     usage: /listcrystal
     permission: welten.crystal.listcrystal
+
+  clearcrystals:
+    usage: /clearcrystals
+    permission: welten.crystal.clearcrystals
+
+  setcrystal:
+    usage: /setcrystal
+    permission: welten.crystal.setcrystal
+
+  removecrystal:
+    usage: /removecrystal
+    permission: welten.crystal.removecrystal

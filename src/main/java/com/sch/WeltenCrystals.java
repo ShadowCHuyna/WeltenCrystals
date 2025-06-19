@@ -27,10 +27,13 @@ import java.util.jar.JarFile;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
+import com.sch.Commands.Clear;
 import com.sch.Commands.GUI;
 import com.sch.Commands.GiveCrystal;
 import com.sch.Commands.ListCrystal;
 import com.sch.Commands.ReloadCrystals;
+import com.sch.Commands.RemoveCrystal;
+import com.sch.Commands.SetCrystal;
 import com.sch.Crystals.CrystalManager;
 import com.sch.EventListeners.EventListener;
 
@@ -114,6 +117,9 @@ public class WeltenCrystals extends JavaPlugin {
         getCommand("reloadcrystals").setExecutor(new ReloadCrystals());
         getCommand("crystals").setExecutor(new GUI());
         getCommand("listcrystal").setExecutor(new ListCrystal());
+        getCommand("clearcrystals").setExecutor(new Clear());
+        getCommand("setcrystal").setExecutor(new SetCrystal());
+        getCommand("removecrystal").setExecutor(new RemoveCrystal());
     }
 
     private void unpac() throws IOException{

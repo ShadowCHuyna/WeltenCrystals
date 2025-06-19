@@ -236,6 +236,7 @@ public class CrystalLoader {
                 String boilerType = getString(receptionObj, "typeOfBoiler");
                 Material cauldronType=null;// = Material.valueOf(boilerType.toUpperCase());
                 if(boilerType.toUpperCase().equals("LAVA")) cauldronType = Material.LAVA_CAULDRON; 
+                if(boilerType.toUpperCase().equals("SNOW")) cauldronType = Material.POWDER_SNOW_CAULDRON; 
                 if (cauldronType == null) cauldronType = Material.WATER_CAULDRON; 
                 
                 crystal.setCauldron_type(cauldronType);

@@ -9,7 +9,7 @@
         "S": 5
     },
     "negativeEffects": {
-        "15": {
+        "15": { 
             "effects": {
                 "SLOWNESS": 1
             }
@@ -61,15 +61,11 @@
             "itemModel": "w3s:crystals/all_crystals/jump_crystal",
             
             "reception": {
-                "type": "mutation",
-                "masterCrystal": "base_crystal",
-
-                "conditions": [
-                    {
-                        "type": "kill",
-                        "count": 1
-                    }
-                ]
+                "type": "alchemy",
+                "typeOfBoiler": "snow",
+                "ingredients": {
+                    "REDSTONE": 2
+                }
             },
 
             "attributes": {

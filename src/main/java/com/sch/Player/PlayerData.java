@@ -185,6 +185,7 @@ public class PlayerData extends EventHandlerUtil {
             && (
                 ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.LAVA_CAULDRON
             || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.WATER_CAULDRON
+            || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.POWDER_SNOW_CAULDRON
             )
             && (inOffHand().getItemMeta()!= null
             || player.getInventory().getItemInMainHand().getItemMeta() !=null);
@@ -196,9 +197,12 @@ public class PlayerData extends EventHandlerUtil {
             // player.getWorld().spawnParticle(Particle.COMPOSTER, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
             if(e.getClickedBlock().getType() == Material.LAVA_CAULDRON)
             player.getWorld().spawnParticle(Particle.LAVA, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
-            else
+            else if(e.getClickedBlock().getType() == Material.WATER_CAULDRON)
             player.getWorld().spawnParticle(Particle.RAIN, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
+            else if(e.getClickedBlock().getType() == Material.POWDER_SNOW_CAULDRON)
+            player.getWorld().spawnParticle(Particle.SNOWFLAKE, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
             
+
             if(player.getInventory().getItemInMainHand().getItemMeta() !=null && e.getHand() == EquipmentSlot.HAND){
                 crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), player.getInventory().getItemInMainHand());
                 player.getInventory().getItemInMainHand().subtract();
@@ -217,6 +221,7 @@ public class PlayerData extends EventHandlerUtil {
             && (
                 ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.LAVA_CAULDRON
             || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.WATER_CAULDRON
+            || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.POWDER_SNOW_CAULDRON
             || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.CAULDRON
             )
             && inOffHand().getItemMeta()== null
@@ -240,6 +245,7 @@ public class PlayerData extends EventHandlerUtil {
             && (
                 ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.LAVA_CAULDRON
             || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.WATER_CAULDRON
+            || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.POWDER_SNOW_CAULDRON
             || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.CAULDRON
             )
             && ((PlayerInteractEvent)state.event(States.CLICK)).getHand() == EquipmentSlot.HAND;
@@ -286,15 +292,9 @@ public class PlayerData extends EventHandlerUtil {
                     !crystalManager.GetCrystalByID(item.getItemMeta().getItemName()).getSteal())
                     e.setCancelled(true);
             }
-            // if(e.getClickedInventory() == e.getView().getTopInventory() && (e.getSlot()<9 
-            //     || e.getClick() == ClickType.DOUBLE_CLICK || e.getClick() == ClickType.SHIFT_LEFT || e.getClick() ==ClickType.SHIFT_RIGHT || e.getClick() ==ClickType.LEFT || e.isRightClick() || e.isShiftClick() 
-            //     || e.getAction() == InventoryAction.COLLECT_TO_CURSOR
-            //     || e.getCursor().)){
-            //     e.setCancelled(true);
-            // }
             int slot = e.getRawSlot();
-            if (slot < 9) {
-                e.setCancelled(true); // Отменяем событие, чтобы игрок не мог взаимодействовать с этими слотами
+            if (slot < 9 || e.isShiftClick()) {
+                e.setCancelled(true); 
             }
             
         });
@@ -302,10 +302,6 @@ public class PlayerData extends EventHandlerUtil {
             return menuOpen && state.InventoryDragEvent;
         },  ()->{
             InventoryDragEvent e = (InventoryDragEvent)state.event(States.InventoryDragEvent);
-            // if (e. < 9) {
-            //     e.setCancelled(true); // Отменяем событие, чтобы игрок не мог взаимодействовать с этими слотами
-            // }
-            // e.getRawSlots()
             for (int s : e.getRawSlots()) {
                 if(s<9) e.setCancelled(true);
             }
@@ -495,6 +491,83 @@ public class PlayerData extends EventHandlerUtil {
 
         player.openInventory(virtualChest);
         menuOpen = true;
+    }
+
+
+    public void ClearCrystals(){
+        for (GetCrystalsC crystal : activeCrystals) {
+            crystal.crystal.Deactivation(player);
+            db.removeCrystalFromPlayer(player.getUniqueId(), crystal.crystal, crystal.position);
+        }
+        try {
+            crystalManager.DeactivationNegativeEffects(player, negativePoints);
+        } catch (Exception e) {}
+
+        activeCrystals = new GetCrystalsC[0];
+        Crystal[] crystals = new Crystal[0];
+
+        negativePoints = crystalManager.CountRangs(crystals);
+        try {
+            crystalManager.ActivationNegativeEffects(player, negativePoints);
+        } catch (Exception e) {}
+    }
+
+    public void SetCrystal(Crystal scrystal, int pos){
+        for (GetCrystalsC crystal : activeCrystals) {
+            crystal.crystal.Deactivation(player);
+            db.removeCrystalFromPlayer(player.getUniqueId(), crystal.crystal, crystal.position);
+        }
+        try {
+            crystalManager.DeactivationNegativeEffects(player, negativePoints);
+        } catch (Exception e) {}
+
+        LinkedList<GetCrystalsC> cc = new LinkedList<>();
+        for (GetCrystalsC getCrystalsC : activeCrystals) {
+            if(pos!=getCrystalsC.position)cc.add(getCrystalsC);
+        }
+
+        cc.add(new GetCrystalsC(scrystal, pos, 1));
+        GetCrystalsC[] carr = cc.toArray(new GetCrystalsC[0]);
+
+        activeCrystals = carr;
+
+
+        Crystal[] crystals = new Crystal[activeCrystals.length];
+        for (int i = 0; i < crystals.length; i++) {
+            crystals[i] = activeCrystals[i].crystal;
+            activeCrystals[i].crystal.Activation(player);
+            db.addCrystalToPlayer(player.getUniqueId(), activeCrystals[i].crystal, activeCrystals[i].position, activeCrystals[i].count);
+        }
+        negativePoints = crystalManager.CountRangs(crystals);
+        crystalManager.ActivationNegativeEffects(player, negativePoints);
+
+    }
+
+    public void RemoveCrystal(int pos){
+        for (GetCrystalsC crystal : activeCrystals) {
+            crystal.crystal.Deactivation(player);
+            db.removeCrystalFromPlayer(player.getUniqueId(), crystal.crystal, crystal.position);
+        }
+        try {
+            crystalManager.DeactivationNegativeEffects(player, negativePoints);
+        } catch (Exception e) {}
+
+        LinkedList<GetCrystalsC> cc = new LinkedList<>();
+        for (GetCrystalsC getCrystalsC : activeCrystals) {
+            if(pos!=getCrystalsC.position)cc.add(getCrystalsC);
+        }
+
+        GetCrystalsC[] carr = cc.toArray(new GetCrystalsC[0]);
+        activeCrystals = carr;
+
+        Crystal[] crystals = new Crystal[activeCrystals.length];
+        for (int i = 0; i < crystals.length; i++) {
+            crystals[i] = activeCrystals[i].crystal;
+            activeCrystals[i].crystal.Activation(player);
+            db.addCrystalToPlayer(player.getUniqueId(), activeCrystals[i].crystal, activeCrystals[i].position, activeCrystals[i].count);
+        }
+        negativePoints = crystalManager.CountRangs(crystals);
+        crystalManager.ActivationNegativeEffects(player, negativePoints);
     }
 }
 

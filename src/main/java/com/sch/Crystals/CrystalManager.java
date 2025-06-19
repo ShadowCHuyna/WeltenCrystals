@@ -20,15 +20,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.checkerframework.checker.units.qual.K;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonPrimitive;
-import com.sch.WeltenCrystals;
-import com.sch.Crystals.CrystalCondition.CrystalConditionType;
 import com.sch.DB.DB;
 import com.sch.Player.ConditionStats;
 
