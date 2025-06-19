@@ -21,7 +21,11 @@ public class EventState{
     public boolean InventoryClick = false;
     public boolean InventoryClose = false;
     public boolean PlayerJoin = false;
-    
+    public boolean Swap = false;
+
+    public boolean SHIFT = false;
+    public boolean InventoryDragEvent = false;
+    public boolean PlayerInteractAtEntityEvent = false;
     // public Event event = null;
 
     // private final Map<States, Consumer<Object>> stateActions = new EnumMap<>(States.class);
@@ -46,54 +50,72 @@ public class EventState{
         // stateActions.put(States.EVENT, value -> this.event = (Event)value);
     }
 
-    
     public void put(States state, Event event){
+        put(state, event, true);
+    }
+    public void put(States state, Event event, boolean val){
         // Consumer<Object> action = stateActions.get(state);
         // action.accept(event);
         switch (state) {
             case CLICK:
-                this.CLICK = true;
+                this.CLICK = val;
                 stateEvents.put(States.CLICK, event);
                 break;
     
             case BLOCKBREAK:
-                this.BLOCKBREAK = true;
+                this.BLOCKBREAK = val;
                 stateEvents.put(States.BLOCKBREAK, event);
                 break;
     
             case BLOCKPLACE:
-                this.BLOCKPLACE = true;
+                this.BLOCKPLACE = val;
                 stateEvents.put(States.BLOCKPLACE, event);
                 break;
     
             case WALK:
-                this.WALK = true;
+                this.WALK = val;
                 stateEvents.put(States.WALK, event);
                 break;
     
             case HIT:
-                this.HIT = true;
+                this.HIT = val;
                 stateEvents.put(States.HIT, event);
                 break;
     
             case DAMAGE:
-                this.DAMAGE = true;
+                this.DAMAGE = val;
                 stateEvents.put(States.DAMAGE, event);
                 break;
             case InventoryClick:
-                this.InventoryClick = true;
+                this.InventoryClick = val;
                 stateEvents.put(States.InventoryClick, event);
                 break;
 
             case InventoryClose:
-                this.InventoryClose = true;
+                this.InventoryClose = val;
                 stateEvents.put(States.InventoryClose, event);
                 break;
             case PlayerJoin:
-                this.PlayerJoin = true;
+                this.PlayerJoin = val;
                 stateEvents.put(States.PlayerJoin, event);
                 break;
-    
+            case Swap:
+                this.Swap = val;
+                stateEvents.put(States.Swap, event);
+                break;
+
+            case SHIFT:
+                this.SHIFT = val;
+                stateEvents.put(States.SHIFT, event);
+                break;
+            case InventoryDragEvent:
+                this.InventoryDragEvent = val;
+                stateEvents.put(States.InventoryDragEvent, event);
+                break;
+            case PlayerInteractAtEntityEvent:
+                this.PlayerInteractAtEntityEvent = val;
+                stateEvents.put(States.PlayerInteractAtEntityEvent, event);
+                break;
             default:
                 throw new IllegalArgumentException("Unknown state: " + state);
         }
@@ -108,6 +130,10 @@ public class EventState{
         InventoryClick = false;
         InventoryClose = false;
         PlayerJoin = false;
+        Swap = false;
+        InventoryDragEvent = false;
+        PlayerInteractAtEntityEvent = false;
+        
 
         // event = null;
     }
@@ -120,7 +146,11 @@ public class EventState{
         DAMAGE,
         InventoryClick,
         InventoryClose,
-        PlayerJoin
+        PlayerJoin,
+        Swap,
+        SHIFT,
+        InventoryDragEvent,
+        PlayerInteractAtEntityEvent
 
         // EVENT
     }

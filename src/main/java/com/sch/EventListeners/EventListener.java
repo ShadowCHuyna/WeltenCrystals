@@ -1,22 +1,28 @@
 package com.sch.EventListeners;
 
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import com.sch.Crystals.CrystalManager;
 import com.sch.Player.EventState;
 import com.sch.Player.PlayerData;
@@ -51,6 +57,12 @@ public class EventListener implements Listener {
     public void onPlayerRespawn(PlayerRespawnEvent event){
         PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
         pd.StopRecord();
+    }
+
+    @EventHandler
+    public void onPlayerPostRespawnEvent(PlayerPostRespawnEvent event){
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        pd.ReloadCrystal();
     }
 
     @EventHandler
@@ -99,14 +111,18 @@ public class EventListener implements Listener {
         pd.AddState(EventState.States.HIT, event);
         // pd.AddState(EventState.States.EVENT, event);
         // pd.Update();
+        // ((LivingEntity)event.getEntity()).getHealth()
     }
 
     @EventHandler
     public void onSwap(PlayerSwapHandItemsEvent event) {
-        Player player = event.getPlayer();
-        ItemStack mainHand = player.getInventory().getItemInMainHand();
-        ItemStack offHand = player.getInventory().getItemInOffHand();
-
+        // Player player = event.getPlayer();
+        // ItemStack mainHand = player.getInventory().getItemInMainHand();
+        // ItemStack offHand = player.getInventory().getItemInOffHand();
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        if(pd==null) return;
+        pd.AddState(EventState.States.Swap, event);
+        // System.out.println("WWWWWWWWWWWWWWWWWWWw");
     }
 
     @EventHandler
@@ -128,5 +144,28 @@ public class EventListener implements Listener {
         PlayerData pd = playerManager.GetPlayer(event.getView().getPlayer().getUniqueId());
         if(pd==null) return;
         pd.AddState(EventState.States.InventoryClose, event);
+    }
+
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        if (event.isSneaking()) {
+            pd.AddState(EventState.States.SHIFT, event);
+        } else {
+            pd.AddState(EventState.States.SHIFT, event, false);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        PlayerData pd = playerManager.GetPlayer(event.getView().getPlayer().getUniqueId());
+        pd.AddState(EventState.States.InventoryDragEvent, event);
+    }
+
+    @EventHandler
+    public void onRightClickEntity(PlayerInteractAtEntityEvent event) {
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        pd.AddState(EventState.States.PlayerInteractAtEntityEvent, event);
     }
 }

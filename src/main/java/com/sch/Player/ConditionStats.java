@@ -15,6 +15,9 @@ public class ConditionStats {
     public double Damage_e2p = 0;
     public double Damage_p2e = 0;
 
+    public Map<EntityType, Integer> KillStats = new HashMap<>();
+    public int kills = 0;
+
     public ConditionStats(){
         Reset();
     }
@@ -26,10 +29,12 @@ public class ConditionStats {
         }
         for (EntityType k : EntityType.values()) {
             DamageStats.put(k, new DamageStats());
+            KillStats.put(k, 0);
         }
         Damage_e2p = 0;
         Damage_p2e = 0;
         Distation = 0;
+        kills = 0;
     }
 
 

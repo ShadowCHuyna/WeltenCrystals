@@ -16,3 +16,7 @@ commands:
   crystals:
     usage: /crystals 
     permission: welten.crystal.crystals
+    
+  listcrystal:
+    usage: /listcrystal
+    permission: welten.crystal.listcrystal

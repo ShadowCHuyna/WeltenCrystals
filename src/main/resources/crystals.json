@@ -1,122 +1,98 @@
 {
+    "crystalMenuName": "§x§A§A§A§A§A§A§l\uF803",
     "rangs": {
-        "D": 5,
-        "C": 10,
-        "B": 15,
-        "A": 20,
-        "S": 25,
-        "S+": 30
+        "F": 1,
+        "D": 2,
+        "C": 3,
+        "B": 4,
+        "A": 5,
+        "S": 5
     },
     "negativeEffects": {
-        "10": {
-            "attributes": {
-                "SCALE": -1,
-                "MOVEMENT_SPEED": 2
-            },
+        "15": {
             "effects": {
                 "SLOWNESS": 1
             }
         },
-        "20": {
-            "attributes": {
-                "SCALE": -1
-            },
+        "18": {
             "effects": {
-                "SLOWNESS": 1,
-                "HASTE": 1
+                "WEAKNESS": 0
+            }
+        },
+         "20": {
+            "effects": {
+                "SLOWNESS": 1
+            }
+        },
+         "30": {
+            "effects": {
+                "WEAKNESS": 1
+            }
+        },
+         "40": {
+            "effects": {
+                "mining_fatigue": 0
+            }
+        },
+        "45": {
+            "effects": {
+                "mining_fatigue": 1
             }
         }
     },
     "crystals": [
         {
-            "id":   "test_base_crystal",
-            "displayName": "тестовый base кристал",
-            "lore": "тестовый кал\nебаный картофель",
+            "id":   "base_crystal",
+            "displayName": "§x§F§F§F§F§F§F§lК§x§E§B§E§B§E§B§lр§x§D§8§D§8§D§8§lи§x§C§4§C§4§C§4§lс§x§D§3§D§3§D§3§lт§x§E§2§E§2§E§2§lа§x§F§0§F§0§F§0§lл§x§F§F§F§F§F§F§lл",
+            "lore": "§x§A§A§A§A§A§A§lОн чувствует весь этот мир",
             "material": "EMERALD",
-            "rang": "D",
-            "steal": false
-        },
-        {
-            "id": "test_crystal",
-            "displayName": "тестовый кристал",
-            "lore": "тестовый кал\nебаный картофель",
-            "material": "EMERALD",
-            "rang": "D",
+            "rang": "F",
             "steal": true,
+            "itemModel": "w3s:crystals/basec"
+        },
+ 
+        {
+            "id": "poison_crystal_A",
+            "displayName": "Отпавляющий удар",
+            "lore": "§x§A§A§A§A§A§A§lПозволяет отравлять ударами",
+            "material": "EMERALD",
+            "rang": "A",
+            "steal": true,
+            "itemModel": "w3s:crystals/all_crystals/jump_crystal",
             
             "reception": {
                 "type": "mutation",
-                "masterCrystal": "test_base_crystal",
+                "masterCrystal": "base_crystal",
 
                 "conditions": [
                     {
-                        "type": "blocks",
-                        "material": "DIRT",
-                        "action": "click",
+                        "type": "kill",
                         "count": 1
-                    },
-                    {
-                        "type": "blocks",
-                        "material": "DIRT",
-                        "action": "placement",
-                        "count": 1
-                    },
-                    {
-                        "type": "blocks",
-                        "material": "DIRT",
-                        "action": "destroy",
-                        "count": 1
-                    },
-
-                    {
-                        "type": "WALKING",
-                        "distance": 2
-                    },
-                    {
-                        "type": "WALKING",
-                        "material": "DIRT",
-                        "distance": 2
-                    },
-
-                    {
-                        "type": "damage",
-                        "direction": "e2p",
-                        "entity": "TNT",
-                        "damage": 1
                     }
                 ]
             },
 
             "attributes": {
-                "ARMOR": 7,
-                "MOVEMENT_SPEED": 10
             },
-            "effects": {
-                "SLOWNESS": 1,
-                "HASTE": 1    
-            }
-        },
-        {
-            "id":   "test_alchim_crystal",
-            "displayName": "тестовый алхикал кристал",
-            "lore": "тестовый кал\nебаный картофель",
-            "material": "EMERALD",
-            "rang": "D",
-            "steal": true,
-
-            "reception": {
-                "type": "alchemy",
-                "typeOfBoiler": "water",
-                "ingredients": {
-                    "test_base_crystal": 1,
-                    "test_crystal": 1,
-                    "REDSTONE": 1
-                }
-            },
-
-            "effects": {
-                "HASTE": 1    
+            "onClickEffects": {
+                "LClick": [
+                    {
+                       "POISON": 1,
+                       "time": 90 
+                    }
+                ]
             }
         }
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
     ]
 }

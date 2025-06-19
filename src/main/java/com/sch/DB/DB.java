@@ -59,12 +59,14 @@ public class DB {
 
         String createPlayerCrystalsTable = """
                     CREATE TABLE IF NOT EXISTS player_crystals (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
                         player_uuid TEXT,
                         crystal_id TEXT,
                         crystal_position INTEGER NOT NULL,
+                        count INTEGER NOT NULL,
+
                         FOREIGN KEY(player_uuid) REFERENCES players(uuid) ON DELETE CASCADE,
-                        FOREIGN KEY(crystal_id) REFERENCES crystals(id) ON DELETE CASCADE,
-                        PRIMARY KEY (player_uuid, crystal_id, crystal_position)
+                        FOREIGN KEY(crystal_id) REFERENCES crystals(id) ON DELETE CASCADE
                     );
                 """;
 
@@ -90,9 +92,9 @@ public class DB {
         }
     }
 
-    public void addCrystalToPlayer(UUID player, Crystal crystal, int position) {
+    public void addCrystalToPlayer(UUID player, Crystal crystal, int position, int count) {
         String insertPlayer = "INSERT OR IGNORE INTO players (uuid) VALUES (?)";
-        String insertPlayerCrystal = "INSERT OR IGNORE INTO player_crystals (player_uuid, crystal_id, crystal_position) VALUES (?, ?, ?)";
+        String insertPlayerCrystal = "INSERT OR IGNORE INTO player_crystals (player_uuid, crystal_id, crystal_position, count) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement pstmtPlayer = connection.prepareStatement(insertPlayer);
                 PreparedStatement pstmtCrystal = connection.prepareStatement(insertPlayerCrystal);) {
@@ -104,11 +106,15 @@ public class DB {
             pstmtPlayer.setString(1, uuidStr);
             pstmtPlayer.executeUpdate();
 
+            // System.out.println(crystal);
+            // System.out.println(position);
+            // System.out.println("=================================");
             // Привязать кристалл к игроку
             pstmtCrystal.clearParameters();
             pstmtCrystal.setString(1, uuidStr);
             pstmtCrystal.setString(2, crystal.getId());
             pstmtCrystal.setInt(3, position);
+            pstmtCrystal.setInt(4, count);
             pstmtCrystal.executeUpdate();
 
         } catch (SQLException e) {
@@ -147,7 +153,7 @@ public class DB {
 
     public GetCrystalsC[] getCrystalsByPlayer(UUID player) {
         String query = """
-                    SELECT crystal_id, crystal_position FROM player_crystals WHERE player_uuid = ?
+                    SELECT crystal_id, crystal_position, count FROM player_crystals WHERE player_uuid = ?
                 """;
 
         List<GetCrystalsC> crystals = new ArrayList<>();
@@ -161,9 +167,11 @@ public class DB {
                 // System.out.println("next");
                 String crystalId = rs.getString("crystal_id");
                 int position = rs.getInt("crystal_position");
+                int count = rs.getInt("count");
+
                 Crystal crystal = crystalManager.GetCrystalByID(crystalId); 
                 if (crystal != null) {
-                    crystals.add(new GetCrystalsC(crystal, position));
+                    crystals.add(new GetCrystalsC(crystal, position, count));
                 }
             }
         } catch (SQLException e) {

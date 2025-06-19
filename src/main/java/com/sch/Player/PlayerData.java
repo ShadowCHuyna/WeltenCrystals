@@ -12,22 +12,30 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
 
 import com.sch.WeltenCrystals;
@@ -38,6 +46,9 @@ import com.sch.DB.GetCrystalsC;
 import com.sch.Player.ConditionStats.BlockStats;
 import com.sch.Player.ConditionStats.DamageStats;
 import com.sch.Player.EventState.States;
+
+import net.kyori.adventure.text.Component;
+import net.md_5.bungee.api.chat.TextComponent;
 
 
 public class PlayerData extends EventHandlerUtil {
@@ -115,8 +126,20 @@ public class PlayerData extends EventHandlerUtil {
         }, ()->{
             EntityDamageByEntityEvent e = (EntityDamageByEntityEvent)state.event(States.HIT);
             DamageStats ds = conditionStats.DamageStats.get(e.getEntity().getType());
-            ds.e2p+=e.getDamage();
-            conditionStats.Damage_p2e+=e.getDamage();
+            
+            if(e.getDamager()==player){
+                ds.p2e+=e.getDamage();
+                conditionStats.Damage_p2e+=e.getDamage();
+                // System.out.println("WWWWWWWWWWWWWWWWWWWWw");
+            }else{
+                ds.e2p+=e.getDamage();
+                conditionStats.Damage_e2p+=e.getDamage();
+            }
+            // ds.e2p+=e.getDamage();
+            // conditionStats.Damage_p2e+=e.getDamage();
+            // System.out.println(e.getEntity().getType());
+
+            // System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAAAa");
             giveCrystalByCondition();
         });
 
@@ -131,11 +154,32 @@ public class PlayerData extends EventHandlerUtil {
                 StopRecord();
             }
         });
+
+
+        addEventHandler(()->{
+            return state.HIT && CheckCristalInHand() && ((EntityDamageByEntityEvent)state.event(States.HIT)).getDamager()==player
+            && ((EntityDamageByEntityEvent)state.event(States.HIT)).getEntity() instanceof LivingEntity;
+        }, ()->{
+            EntityDamageByEntityEvent e = (EntityDamageByEntityEvent)state.event(States.HIT);
+            LivingEntity le = (LivingEntity)e.getEntity();
+            
+            if(le.getHealth()<=e.getDamage()){
+                conditionStats.kills++;
+                conditionStats.KillStats.put(e.getEntity().getType(), 
+                    conditionStats.KillStats.get(e.getEntity().getType())+1);
+                
+                System.out.println(conditionStats.KillStats.get(e.getEntity().getType()));
+                
+                    giveCrystalByCondition();
+            }   
+        });
+
 }
 
         // CAULDRONs
 {
         addEventHandler(()->{
+            
             return state.CLICK 
             && ((PlayerInteractEvent)state.event(States.CLICK)).getAction() == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
             && (
@@ -146,6 +190,9 @@ public class PlayerData extends EventHandlerUtil {
             || player.getInventory().getItemInMainHand().getItemMeta() !=null);
         }, ()->{
             PlayerInteractEvent e = (PlayerInteractEvent)state.event(States.CLICK);
+            Block c = e.getClickedBlock().getRelative(BlockFace.DOWN);
+            if(c.getType()!=Material.CRYING_OBSIDIAN) return;
+
             // player.getWorld().spawnParticle(Particle.COMPOSTER, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
             if(e.getClickedBlock().getType() == Material.LAVA_CAULDRON)
             player.getWorld().spawnParticle(Particle.LAVA, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
@@ -184,14 +231,41 @@ public class PlayerData extends EventHandlerUtil {
                 player.getWorld().spawnParticle(Particle.RAIN, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
         
         });
+
+
+
+        addEventHandler(()->{
+            return state.SHIFT && state.CLICK &&
+            ((PlayerInteractEvent)state.event(States.CLICK)).getAction() == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+            && (
+                ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.LAVA_CAULDRON
+            || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.WATER_CAULDRON
+            || ((PlayerInteractEvent)state.event(States.CLICK)).getClickedBlock().getType() == Material.CAULDRON
+            )
+            && ((PlayerInteractEvent)state.event(States.CLICK)).getHand() == EquipmentSlot.HAND;
+        },  ()->{
+            PlayerInteractEvent e = (PlayerInteractEvent)state.event(States.CLICK);
+            Map<String, Integer> items = crystalManager.GetCrystalsInCauldron(e.getClickedBlock().getLocation()); 
+            if(items==null) return;
+            for (Map.Entry<String, Integer> item : items.entrySet()) {
+                // System.out.println(item.getKey());
+                if(crystalManager.GetCrystalByID(item.getKey()) == null){
+                    player.sendMessage((new ItemStack(Material.matchMaterial(item.getKey()))).displayName().append(Component.text(": "+item.getValue())));
+                }else{
+                    // TextComponent message = new TextComponent(crystalManager.GetCrystalByID(item.getKey()).getDisplayName() + ": "+item.getValue());
+                    player.sendMessage(crystalManager.GetCrystalByID(item.getKey()).getDisplayName() + ": "+item.getValue());
+                } 
+            }
+        });
 }
 
-
         // menu
+{
         addEventHandler(()->{
             return menuOpen && state.InventoryClick;
         }, ()->{
             InventoryClickEvent e = (InventoryClickEvent)state.event(States.InventoryClick);
+            
 
             if (e.getInventory() == null) return;
             e.setCancelled(true); 
@@ -212,7 +286,29 @@ public class PlayerData extends EventHandlerUtil {
                     !crystalManager.GetCrystalByID(item.getItemMeta().getItemName()).getSteal())
                     e.setCancelled(true);
             }
+            // if(e.getClickedInventory() == e.getView().getTopInventory() && (e.getSlot()<9 
+            //     || e.getClick() == ClickType.DOUBLE_CLICK || e.getClick() == ClickType.SHIFT_LEFT || e.getClick() ==ClickType.SHIFT_RIGHT || e.getClick() ==ClickType.LEFT || e.isRightClick() || e.isShiftClick() 
+            //     || e.getAction() == InventoryAction.COLLECT_TO_CURSOR
+            //     || e.getCursor().)){
+            //     e.setCancelled(true);
+            // }
+            int slot = e.getRawSlot();
+            if (slot < 9) {
+                e.setCancelled(true); // Отменяем событие, чтобы игрок не мог взаимодействовать с этими слотами
+            }
             
+        });
+        addEventHandler(()->{
+            return menuOpen && state.InventoryDragEvent;
+        },  ()->{
+            InventoryDragEvent e = (InventoryDragEvent)state.event(States.InventoryDragEvent);
+            // if (e. < 9) {
+            //     e.setCancelled(true); // Отменяем событие, чтобы игрок не мог взаимодействовать с этими слотами
+            // }
+            // e.getRawSlots()
+            for (int s : e.getRawSlots()) {
+                if(s<9) e.setCancelled(true);
+            }
         });
 
         addEventHandler(()->{
@@ -223,7 +319,11 @@ public class PlayerData extends EventHandlerUtil {
                 crystal.crystal.Deactivation(player);
                 db.removeCrystalFromPlayer(player.getUniqueId(), crystal.crystal, crystal.position);
             }
-            crystalManager.DeactivationNegativeEffects(player, negativePoints);
+            try {
+                crystalManager.DeactivationNegativeEffects(player, negativePoints);
+            } catch (Exception e) {
+                // TODO: handle exception
+            }
 
 
             LinkedList<GetCrystalsC> nC = new LinkedList<>();
@@ -236,10 +336,14 @@ public class PlayerData extends EventHandlerUtil {
                 // System.out.println(i);
                 // System.out.println("===================================");
 
-                crystal.Activation(player);
-                nC.add(new GetCrystalsC(crystal, i));
+                try {
+                    crystal.Activation(player);
+                } catch (Exception e) {
+                    // TODO: handle exception
+                }
+                nC.add(new GetCrystalsC(crystal, i, item.getAmount()));
                 
-                db.addCrystalToPlayer(player.getUniqueId(), crystal, i);
+                db.addCrystalToPlayer(player.getUniqueId(), crystal, i, item.getAmount());
             }
             activeCrystals = nC.toArray(new GetCrystalsC[0]);
             Crystal[] crystals = new Crystal[activeCrystals.length];
@@ -261,13 +365,61 @@ public class PlayerData extends EventHandlerUtil {
                 crystals[i] = crystalsC[i].crystal;
             }
             negativePoints = crystalManager.CountRangs(crystals);
+            activeCrystals = crystalsC;
         });
+    }
+    
+
+    addEventHandler(()->{
+        return state.Swap;
+    }, ()->{
+        // PlayerSwapHandItemsEvent event = (PlayerSwapHandItemsEvent)state.event(States.Swap);
+        ItemStack mainHand = player.getInventory().getItemInMainHand();
+        ItemStack offHand = player.getInventory().getItemInOffHand();
+        // System.out.println("mainHand");
+        // System.out.println(mainHand);
+        // System.out.println("---\noffHand");
+        // System.out.println(offHand);
+        // System.out.println("====================================");
+        if(mainHand.getItemMeta() != null && crystalManager.GetCrystalByID(mainHand.getItemMeta().getItemName())!=null){
+            StartRecord();
+            // System.out.println("START");
+        }else{
+            StopRecord();
+            // System.out.println("STOP");
+        }
+    });
+
+
+    addEventHandler(()->{
+        return state.HIT && activeCrystals.length!=0;
+    }, ()->{
+        EntityDamageByEntityEvent e = (EntityDamageByEntityEvent)state.event(States.HIT);
+        if(e.getDamager()!=player || !(e.getEntity() instanceof LivingEntity))return;
+
+        for (GetCrystalsC c : activeCrystals) {
+            c.crystal.ClickActivation(true, (LivingEntity)e.getEntity());
+        }
+    });
+
+    addEventHandler(()->{
+        return state.PlayerInteractAtEntityEvent && activeCrystals.length!=0;
+    }, ()->{
+        PlayerInteractAtEntityEvent e = (PlayerInteractAtEntityEvent)state.event(States.PlayerInteractAtEntityEvent);
+        if(!(e.getRightClicked() instanceof LivingEntity)) return;
+        LivingEntity entity = (LivingEntity)e.getRightClicked();
+        for (GetCrystalsC c : activeCrystals) {
+            c.crystal.ClickActivation(false, entity);
+        }
+    });
+
+    // ddddddddddddddddddd
     }
 
     void giveCrystalByAlchemy(Location location, Material cauldron_type){
         Crystal crystal = crystalManager.GiveByAlchemy(location, cauldron_type);
         if(crystal==null) return;
-        conditionStats.Reset();
+        StopRecord();
         // System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAa");
         player.getInventory().addItem(crystal.toItemStack());
     }
@@ -275,11 +427,12 @@ public class PlayerData extends EventHandlerUtil {
     void giveCrystalByCondition(){
         Crystal crystal = crystalManager.GiveByCondition(conditionStats, inOffHand().getItemMeta().getItemName());
         if(crystal==null) return;
-        conditionStats.Reset();
+        StopRecord();
         player.getInventory().addItem(crystal.toItemStack());
         inOffHand().subtract();
     }
     boolean CheckCristalInHand(){
+        if(inOffHand().getItemMeta()==null) return false;
         return crystalManager.GetCrystalByID(inOffHand().getItemMeta().getItemName()) != null;
     }
     ItemStack inOffHand(){return player.getInventory().getItemInOffHand();}
@@ -294,16 +447,43 @@ public class PlayerData extends EventHandlerUtil {
         record = false;
     }
 
+    public void ReloadCrystal(){
+        // System.out.println("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
+        // for (GetCrystalsC c : activeCrystals) {
+        //     try {
+        //         c.crystal.Deactivation(player);
+        //     } catch (Exception e) {
+        //         // TODO: handle exception
+        //         e.printStackTrace();
+        //     }
+        //     System.out.println(c.crystal);
+        // }
 
+        for (GetCrystalsC c : activeCrystals) {
+            try {
+                c.crystal.Activation(player);
+            } catch (Exception e) {
+                // TODO: handle exception
+                e.printStackTrace();
+            }
+            // System.out.println(c.crystal);
+        }
+        try {
+            
+            crystalManager.ActivationNegativeEffects(player, negativePoints);
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
+    }
     
     public void OpenCrystalsMenu(){
-        virtualChest = Bukkit.createInventory(null, 27, "меню кристалов");
+        virtualChest = Bukkit.createInventory(null, 18, crystalManager.GetCrystalMenuName());
 
         GetCrystalsC[] crystals = db.getCrystalsByPlayer(player.getUniqueId());
         // activeCrystals = new Crystal[crystals.length];
         for (GetCrystalsC cc : crystals) {
             // System.out.println(cc.position);
-            virtualChest.setItem(cc.position, cc.crystal.toItemStack());
+            virtualChest.setItem(cc.position, cc.crystal.toItemStack().add(cc.count-1));
         }
         // System.out.println("===================================");
         activeCrystals = crystals;

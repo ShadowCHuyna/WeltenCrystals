@@ -65,6 +65,10 @@ public class CrystalLoader {
         crystalConfig.rangs = parseRangs(rootNode);
         crystalConfig.negativeEffects = parseNegativeEffects(rootNode);
 
+        String cmn = getString(rootNode, "crystalMenuName");
+        if(cmn==null) cmn = "empty";
+        crystalConfig.crystalMenuName = cmn;
+
         return crystalConfig;
     } 
 
@@ -135,12 +139,48 @@ public class CrystalLoader {
     private static Crystal parseCrystal(JsonObject obj){
         Crystal crystal = new Crystal();
  
-        crystal.setId(getString(obj, "id"));
-        crystal.setDisplayName(getString(obj, "displayName"));
-        crystal.setLore(getString(obj, "lore"));
-        crystal.setMaterial(Material.matchMaterial(getString(obj, "material")));
-        crystal.setRang(getString(obj, "rang"));
+        // crystal.setId(getString(obj, "id"));
+        // crystal.setDisplayName(getString(obj, "displayName"));
+        // crystal.setLore(getString(obj, "lore"));
+        // crystal.setMaterial(Material.matchMaterial(getString(obj, "material")));
+        // crystal.setRang(getString(obj, "rang"));
+        // crystal.setItemModel(getString(obj, "itemModel"));
+        String id = getString(obj, "id");
+        if (id != null) {
+            crystal.setId(id.toLowerCase());
+        }
+
+        String displayName = getString(obj, "displayName");
+        if (displayName != null) {
+            crystal.setDisplayName(displayName);
+        }
+
+        String lore = getString(obj, "lore");
+        if (lore != null) {
+            crystal.setLore(lore);
+        }
+
+        String materialStr = getString(obj, "material");
+        if (materialStr != null) {
+            Material material = Material.matchMaterial(materialStr);
+            if (material != null) {
+                crystal.setMaterial(material);
+            }
+        }else{crystal.setMaterial(Material.EMERALD);}
+
+        String rang = getString(obj, "rang");
+        if (rang != null) {
+            crystal.setRang(rang);
+        }
+
+
+        String itemModel = getString(obj, "itemModel");
+        if (itemModel != null) {
+            crystal.setItemModel(itemModel);
+        }
+
         crystal.setSteal(getBoolean(obj, "steal"));
+
 
 
         if (obj.has("attributes") && obj.get("attributes").isJsonObject()) {
@@ -195,7 +235,7 @@ public class CrystalLoader {
             }else if(getString(receptionObj, "type").equals("alchemy")){
                 String boilerType = getString(receptionObj, "typeOfBoiler");
                 Material cauldronType=null;// = Material.valueOf(boilerType.toUpperCase());
-                if(boilerType.toUpperCase()=="LAVA") cauldronType = Material.LAVA_CAULDRON; 
+                if(boilerType.toUpperCase().equals("LAVA")) cauldronType = Material.LAVA_CAULDRON; 
                 if (cauldronType == null) cauldronType = Material.WATER_CAULDRON; 
                 
                 crystal.setCauldron_type(cauldronType);
@@ -211,6 +251,57 @@ public class CrystalLoader {
             }
         }
 
+
+        if (obj.has("onClickEffects") && obj.get("onClickEffects").isJsonObject()){
+            JsonObject onClickEffectsObj = obj.getAsJsonObject("onClickEffects");
+
+            if (onClickEffectsObj.has("RClick") && onClickEffectsObj.get("RClick").isJsonArray()) {
+                JsonArray rClickArray = onClickEffectsObj.getAsJsonArray("RClick");
+                ClickEffect[] rEffects = new ClickEffect[rClickArray.size()];
+                
+                for (int i = 0; i < rClickArray.size(); i++) {
+                    JsonObject effectObj = rClickArray.get(i).getAsJsonObject();
+                    String effectName = effectObj.keySet().iterator().next(); // например "HASTE"
+                    int amplifier = effectObj.get(effectName).getAsInt();
+                    int duration = effectObj.get("time").getAsInt();
+
+                    PotionEffectType effectType = PotionEffectType.getByName(effectName);
+                    if (effectType != null) {
+                        rEffects[i] = new ClickEffect();
+                        rEffects[i].effect = effectType;
+                        rEffects[i].amplifier = amplifier;
+                        rEffects[i].duration = duration;
+                    }
+                }
+
+                crystal.setOnRClickEffects(rEffects);
+            }
+
+
+            if (onClickEffectsObj.has("LClick") && onClickEffectsObj.get("LClick").isJsonArray()) {
+                JsonArray lClickArray = onClickEffectsObj.getAsJsonArray("LClick");
+                ClickEffect[] lEffects = new ClickEffect[lClickArray.size()];
+                
+                for (int i = 0; i < lClickArray.size(); i++) {
+                    JsonObject effectObj = lClickArray.get(i).getAsJsonObject();
+                    String effectName = effectObj.keySet().iterator().next(); // например "HASTE"
+                    int amplifier = effectObj.get(effectName).getAsInt();
+                    int duration = effectObj.get("time").getAsInt();
+
+                    PotionEffectType effectType = PotionEffectType.getByName(effectName);
+                    if (effectType != null) {
+                        lEffects[i] = new ClickEffect();
+                        lEffects[i].effect = effectType;
+                        lEffects[i].amplifier = amplifier;
+                        lEffects[i].duration = duration;
+                    }
+                }
+
+                crystal.setOnLClickEffects(lEffects);
+            }
+
+
+        }
 
         return crystal;
     }

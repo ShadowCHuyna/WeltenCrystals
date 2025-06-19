@@ -11,9 +11,11 @@ public abstract class EventHandlerUtil {
     protected void addEventHandler(BiPredicate condition, Action action) {
         eventHandlers.add(new EventHandler(condition, action));
     }
-
     public synchronized void AddState(EventState.States add_state, Event object){
-        state.put(add_state, object);
+        AddState(add_state, object, true);
+    }
+    public synchronized void AddState(EventState.States add_state, Event object, boolean val){
+        state.put(add_state, object, val);
         Update();
     }
     protected synchronized void Update(){

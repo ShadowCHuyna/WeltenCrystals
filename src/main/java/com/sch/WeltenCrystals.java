@@ -29,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.sch.Commands.GUI;
 import com.sch.Commands.GiveCrystal;
+import com.sch.Commands.ListCrystal;
 import com.sch.Commands.ReloadCrystals;
 import com.sch.Crystals.CrystalManager;
 import com.sch.EventListeners.EventListener;
@@ -112,6 +113,7 @@ public class WeltenCrystals extends JavaPlugin {
         getCommand("givecrystal").setExecutor(new GiveCrystal());
         getCommand("reloadcrystals").setExecutor(new ReloadCrystals());
         getCommand("crystals").setExecutor(new GUI());
+        getCommand("listcrystal").setExecutor(new ListCrystal());
     }
 
     private void unpac() throws IOException{

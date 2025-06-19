@@ -8,6 +8,7 @@ import org.bukkit.entity.EntityType;
 import com.google.gson.JsonObject;
 import com.sch.Crystals.Conditions.BlockCondition;
 import com.sch.Crystals.Conditions.DamageCondition;
+import com.sch.Crystals.Conditions.KillCondition;
 import com.sch.Crystals.Conditions.WalkCondition;
 import com.sch.Player.ConditionStats;
 import com.sch.Player.ConditionStats.BlockStats;
@@ -39,7 +40,8 @@ public abstract class CrystalCondition {
     public enum CrystalConditionType{
         BLOCKS(BlockCondition.class),
         WALKING(WalkCondition.class),
-        DAMAGE(DamageCondition.class);
+        DAMAGE(DamageCondition.class),
+        KILL(KillCondition.class);
 
         public final Class<? extends CrystalCondition> conditionClass;
 

@@ -2,16 +2,20 @@ package com.sch.Crystals;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -31,7 +35,7 @@ import com.sch.Player.ConditionStats;
 public class CrystalManager {
     private Crystal[] crystals;
     private Map<String, Crystal> crystals_map = new HashMap<>();
-    private Map<String, Crystal> crystals_bymaster_map = new HashMap<>();
+    private Map<String, LinkedList<Crystal>> crystals_bymaster_map = new HashMap<>();
     // private Map<Location, LinkedList<ItemStack>> cauldrons = new HashMap<>();
     private Map<Location, Map<String, Integer>> cauldrons = new HashMap<>();
 
@@ -39,6 +43,7 @@ public class CrystalManager {
     public Map<Double, NegativeEffect> negativeEffects = new HashMap<>();
 
     private Crystal[] crystals_alchemy;
+    private String crystalMenuName = "empty";
 
     private static CrystalManager self;
     private CrystalManager(){
@@ -60,16 +65,31 @@ public class CrystalManager {
             // crystals = new Crystal[0];
             crystalConfig = new CrystalConfig();
         }
+        crystalMenuName = crystalConfig.crystalMenuName;
         crystals = crystalConfig.crystals;
         rangs = crystalConfig.rangs;
         negativeEffects = crystalConfig.negativeEffects;
-        // System.out.println("\u001B[36m=============Load Crystals=============\u001B[0m");
+        for (Map.Entry<Double, NegativeEffect> neEffect : negativeEffects.entrySet()) {
+            neEffect.getValue().modifiers = new HashMap<>();
+            for (Map.Entry<Attribute, Double> attr : neEffect.getValue().attributes.entrySet()) {
+                neEffect.getValue().modifiers.put(attr.getKey(), new AttributeModifier(
+                    UUID.nameUUIDFromBytes(("negativeEffect_POTATOM"+attr.getKey().toString()).getBytes(StandardCharsets.UTF_8)), 
+                    attr.getKey().name(), attr.getValue(), Operation.ADD_NUMBER));
+            }
+        }
+
+        System.out.println("\u001B[36m=============Load Crystals=============\u001B[0m");
         LinkedList<Crystal> ac = new LinkedList<>();
         for (Crystal crystal : crystals){ 
             crystals_map.put(crystal.getId(), crystal);
-            // System.out.println(crystal);
-            if(crystal.getConditions()!=null)
-                crystals_bymaster_map.put(crystal.getConditions()[0].getMasterCrystalID(), crystal);
+            System.out.println(crystal);
+            if(crystal.getConditions()!=null){
+                LinkedList<Crystal> ll = crystals_bymaster_map.get(crystal.getConditions()[0].getMasterCrystalID());
+                if(ll==null)ll = new LinkedList<>();
+                ll.add(crystal);
+                crystals_bymaster_map.put(crystal.getConditions()[0].getMasterCrystalID(), ll);
+                // crystals_bymaster_map.put(crystal.getConditions()[0].getMasterCrystalID(), crystal);
+            }
             else if(crystal.getAlchemy()!=null)
                 ac.add(crystal);
         }
@@ -79,13 +99,13 @@ public class CrystalManager {
                 crystals_alchemy[i] = ac.get(i);
             }
         }
-        // System.out.println("\u001B[36m=============Load Crystals=============\u001B[0m");
+        System.out.println("\u001B[36m=============Load Crystals=============\u001B[0m");
     }
 
     public Double CountRangs(Crystal[] crystals){
         double count = 0.0;
         for (Crystal crystal : crystals) {
-            count+=rangs.get(crystal.getRang());
+            count+=rangs.getOrDefault(crystal.getRang(), 0.0);
         }
         return count;
     }
@@ -95,7 +115,9 @@ public class CrystalManager {
             if(nc<neEffect.getKey()) continue;
             for (Map.Entry<Attribute, Double> entry : neEffect.getValue().attributes.entrySet()) {
                 Attribute attr = entry.getKey();
-                player.getAttribute(attr).setBaseValue(player.getAttribute(attr).getBaseValue() + entry.getValue());
+                // player.getAttribute(attr).setBaseValue(player.getAttribute(attr).getBaseValue() + entry.getValue());
+                // player.getAttribute(attr).addModifier(new AttributeModifier(entry.getKey().name(), entry.getValue(), Operation.ADD_NUMBER));
+                player.getAttribute(attr).addModifier(neEffect.getValue().modifiers.get(entry.getKey()));
             }
 
             for (Map.Entry<PotionEffectType, Integer> effect : neEffect.getValue().effects.entrySet()) {
@@ -109,7 +131,9 @@ public class CrystalManager {
             if(nc<neEffect.getKey()) continue;
             for (Map.Entry<Attribute, Double> entry : neEffect.getValue().attributes.entrySet()) {
                 Attribute attr = entry.getKey();
-                player.getAttribute(attr).setBaseValue(player.getAttribute(attr).getBaseValue() - entry.getValue());
+                // player.getAttribute(attr).setBaseValue(player.getAttribute(attr).getBaseValue() - entry.getValue());
+                // player.getAttribute(attr).addModifier(new AttributeModifier(entry.getKey().name(), -entry.getValue(), Operation.ADD_NUMBER));
+                player.getAttribute(attr).removeModifier(neEffect.getValue().modifiers.get(entry.getKey()).getUniqueId());
             }
 
             for (Map.Entry<PotionEffectType, Integer> effect : neEffect.getValue().effects.entrySet()) {
@@ -159,18 +183,28 @@ public class CrystalManager {
     }
 
     public Crystal GetCrystalByID(String id){
-        return crystals_map.get(id);
+        return crystals_map.get(id.toLowerCase());
     }
 
-    public Crystal GetCrystalByMaster(String id){
+    public LinkedList<Crystal> GetCrystalByMaster(String id){
         return crystals_bymaster_map.get(id);
     }
 
     public Crystal GiveByCondition(ConditionStats conditionStats, String masterCrystalID){
-        Crystal crystal = crystals_bymaster_map.get(masterCrystalID); 
-        if(crystal == null) return null;
-        if(crystal.CheckConditions(conditionStats)) return crystal;
+        // Crystal crystal = crystals_bymaster_map.get(masterCrystalID); 
+        LinkedList<Crystal> crystals = crystals_bymaster_map.get(masterCrystalID);
+        if(crystals == null) return null;
+        for (Crystal crystal : crystals) {
+            if(crystal.CheckConditions(conditionStats)) return crystal;
+        }
         return null;
     }
+
+    public Map<String, Integer> GetCrystalsInCauldron(Location location){
+        return cauldrons.get(location);
+    }
+    
+    public Crystal[] GetCrystals(){return crystals;}
+    public String GetCrystalMenuName(){return crystalMenuName;}
 }
 

@@ -14,16 +14,18 @@ public class DamageCondition extends CrystalCondition {
 
     @Override
     public boolean CheckCondition(ConditionStats conditionStats) {
-        if(conditionStats.DamageStats.get(entity)==null) return false;
+        
         switch (direction) {
             case p2e:
             case player2entity:
                 if(entity==null) return conditionStats.Damage_p2e >= damage;
+                if(conditionStats.DamageStats.get(entity)==null) return false;
                 return conditionStats.DamageStats.get(entity).p2e >= damage;
                 
             case e2p:
             case entity2player:
                 if(entity==null) return conditionStats.Damage_e2p >= damage;
+                if(conditionStats.DamageStats.get(entity)==null) return false;
                 return conditionStats.DamageStats.get(entity).e2p >= damage;
             default:
                 return false;
