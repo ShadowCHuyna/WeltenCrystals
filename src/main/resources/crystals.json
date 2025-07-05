@@ -48,7 +48,13 @@
             "material": "EMERALD",
             "rang": "F",
             "steal": true,
-            "itemModel": "w3s:crystals/basec"
+            "pyramid": true,
+            "itemModel": "w3s:crystals/basec",
+
+            "onActivationCmds": [
+                "say {nick} pupu",
+                "say {nick} pupu {nick}"
+            ]
         },
  
         {
@@ -79,16 +85,5 @@
                 ]
             }
         }
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
     ]
 }

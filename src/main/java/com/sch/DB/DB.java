@@ -106,9 +106,6 @@ public class DB {
             pstmtPlayer.setString(1, uuidStr);
             pstmtPlayer.executeUpdate();
 
-            // System.out.println(crystal);
-            // System.out.println(position);
-            // System.out.println("=================================");
             // Привязать кристалл к игроку
             pstmtCrystal.clearParameters();
             pstmtCrystal.setString(1, uuidStr);
@@ -164,7 +161,6 @@ public class DB {
             ResultSet rs = pstmt.executeQuery();
 
             while (rs.next()) {
-                // System.out.println("next");
                 String crystalId = rs.getString("crystal_id");
                 int position = rs.getInt("crystal_position");
                 int count = rs.getInt("count");

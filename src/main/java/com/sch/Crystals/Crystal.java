@@ -20,6 +20,7 @@ import org.bukkit.potion.PotionEffectType;
 import com.sch.WeltenCrystals;
 import com.sch.Player.ConditionStats;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -55,6 +56,8 @@ public class Crystal {
     private boolean steal = true;
     private String itemModel = null;
 
+    private String[] cmds = new String[0];
+    private boolean pyramid = false;
 
     public boolean CheckAlchemy(Map<String, Integer> items, Material cauldron_type){
         if (crystalAlchemy==null) return false;
@@ -90,6 +93,9 @@ public class Crystal {
             ", material='" + material + "\'\n" +
             ", attributes=" + attributes + "\'\n" +
             ", effects=" + effects + "\'\n" +
+            ", cmds=" + cmds + "\'\n" +
+            ", RClick=" + onRClickEffects + "\'\n" +
+            ", LClick=" + onLClickEffects + "\'\n" +
             // ", special=" + special +
             ", crystalConditions=" + crystalConditions + "\'\n" +
             ", crystalAlchemy=" + crystalAlchemy + "\'\n" +
@@ -109,8 +115,22 @@ public class Crystal {
         }
     }
 
+    public void CmdActivation(Player player){
+        try {
+            if(cmds.length!=0){
+                for (String cmd : cmds) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd.replace("{nick}", player.getName()));
+                }
+            }
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
+    }
+
     public void Activation(Player player){
-        // System.err.println("Activation");
+        // System.err.println(id + ": Activation");
+        
+
         try {
             if (attributes != null) {
                 for (Map.Entry<Attribute, Double> entry : attributes.entrySet()) {
@@ -126,9 +146,8 @@ public class Crystal {
         try {
             if (effects != null) {
                 for (Map.Entry<PotionEffectType, Integer> effect : effects.entrySet()) {
-                    // System.out.println(effect.getKey());
                     boolean e = player.addPotionEffect(new PotionEffect(effect.getKey(), -1, effect.getValue(), false, false, true));
-                    // System.out.println(e);
+                   
                 }
             }
         } catch (Exception e) {
@@ -136,6 +155,7 @@ public class Crystal {
         }
     }
     public void Deactivation(Player player){    
+        // System.err.println(id + ": Deactivation");
         if (attributes != null) {
             for (Map.Entry<Attribute, Double> entry : attributes.entrySet()) {
                 Attribute attr = entry.getKey();//Attribute.valueOf(entry.getKey());
@@ -203,8 +223,9 @@ public class Crystal {
     public void setOnLClickEffects(ClickEffect[] cEffects){onLClickEffects=cEffects;}
     public void setOnRClickEffects(ClickEffect[] cEffects){onRClickEffects=cEffects;}
 
-    // public Map<String, Object> getSpecial() { return special; }
-    // public void setSpecial(Map<String, Object> special) { this.special = special; }
+    public void setCmds(String[] cmds){this.cmds=cmds;}
+    public void setPyramid(boolean pyramid){this.pyramid=pyramid;}
+    public boolean getPyramid(){return this.pyramid;}
 
 
     public ItemStack toItemStack(){

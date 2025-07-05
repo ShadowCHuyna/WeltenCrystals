@@ -19,13 +19,6 @@ public abstract class EventHandlerUtil {
         Update();
     }
     protected synchronized void Update(){
-        // if (state.CLICK) System.out.println("CLICK: " + state.CLICK);
-        // if (state.BLOCKBREAK) System.out.println("BLOCKBREAK: " + state.BLOCKBREAK);
-        // if (state.BLOCKPLACE) System.out.println("BLOCKPLACE: " + state.BLOCKPLACE);
-        // if (state.WALK) System.out.println("WALK: " + state.WALK);
-        // if (state.HIT) System.out.println("HIT: " + state.HIT);
-        // if (state.DAMAGE) System.out.println("DAMAGE: " + state.DAMAGE);
-        // System.out.println("---------------------------------------");
 
 
         for (EventHandler handler : eventHandlers) {
@@ -38,13 +31,6 @@ public abstract class EventHandlerUtil {
             }
         }
         state.Clear();
-        // if (state.CLICK) System.out.println("CLICK: " + state.CLICK);
-        // if (state.BLOCKBREAK) System.out.println("BLOCKBREAK: " + state.BLOCKBREAK);
-        // if (state.BLOCKPLACE) System.out.println("BLOCKPLACE: " + state.BLOCKPLACE);
-        // if (state.WALK) System.out.println("WALK: " + state.WALK);
-        // if (state.HIT) System.out.println("HIT: " + state.HIT);
-        // if (state.DAMAGE) System.out.println("DAMAGE: " + state.DAMAGE);
-        // System.out.println("========================================");
     }
 
     @FunctionalInterface

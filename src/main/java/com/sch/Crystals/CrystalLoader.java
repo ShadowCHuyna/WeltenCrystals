@@ -131,9 +131,10 @@ public class CrystalLoader {
                obj.getAsJsonPrimitive(key).getAsString() : null;
     }
 
-    private static boolean getBoolean(JsonObject obj, String key) {
+    private static boolean getBoolean(JsonObject obj, String key){return getBoolean(obj, key, true);}
+    private static boolean getBoolean(JsonObject obj, String key, boolean or) {
         return obj.has(key) && obj.get(key).isJsonPrimitive() ?
-               obj.getAsJsonPrimitive(key).getAsBoolean() : true;
+               obj.getAsJsonPrimitive(key).getAsBoolean() : or;
     }
 
     private static Crystal parseCrystal(JsonObject obj){
@@ -180,7 +181,7 @@ public class CrystalLoader {
         }
 
         crystal.setSteal(getBoolean(obj, "steal"));
-
+        crystal.setPyramid(getBoolean(obj, "pyramid", false));
 
 
         if (obj.has("attributes") && obj.get("attributes").isJsonObject()) {
@@ -304,6 +305,15 @@ public class CrystalLoader {
 
         }
 
+        if (obj.has("onActivationCmds") && obj.get("onActivationCmds").isJsonArray()){
+            JsonArray onActivationCmdsArr = obj.getAsJsonArray("onActivationCmds");
+            LinkedList<String> cmdsll = new LinkedList<>();
+            for (JsonElement jsonElement : onActivationCmdsArr) {
+                cmdsll.add(jsonElement.getAsString());
+            }
+            String[] cmds = cmdsll.toArray(new String[0]);
+            crystal.setCmds(cmds);
+        }
         return crystal;
     }
 

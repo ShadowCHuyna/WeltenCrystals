@@ -14,6 +14,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -36,7 +37,7 @@ public class EventListener implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        event.getPlayer().sendMessage("§aТЕсТОВый Кал!");
+        // event.getPlayer().sendMessage("§aТЕсТОВый Кал!");
         playerManager.PutMe(event.getPlayer().getUniqueId(), event.getPlayer());
 
         PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
@@ -168,5 +169,11 @@ public class EventListener implements Listener {
     public void onRightClickEntity(PlayerInteractAtEntityEvent event) {
         PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
         pd.AddState(EventState.States.PlayerInteractAtEntityEvent, event);
+    }
+
+    @EventHandler
+    public void onItemConsume(PlayerItemConsumeEvent event) {
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        pd.ReloadCrystal();
     }
 }

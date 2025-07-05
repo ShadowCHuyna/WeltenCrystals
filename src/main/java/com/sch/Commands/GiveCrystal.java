@@ -24,7 +24,6 @@ public class GiveCrystal implements CommandExecutor{
             return true;
         }
 
-        // System.out.println(args);
         Crystal crystal = crystalManager.GetCrystalByID(args[0]);
         if(crystal==null){
             sender.sendMessage("§c<crystal_id> дебильный");

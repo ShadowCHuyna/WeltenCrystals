@@ -150,10 +150,6 @@ public class CrystalManager {
         if(id.equals("")) id = item.getType().toString().toUpperCase();
         ll.put(id, ll.getOrDefault(id, 0)+1);
 
-        // for (Map.Entry<String, Integer> i : ll.entrySet()) {
-        //     System.out.println(i.getKey()+" : "+i.getValue());
-        // }
-        // System.out.println("===========================");
     }
     
     public Crystal GiveByAlchemy(Location location, Material cauldron_type){

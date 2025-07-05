@@ -54,9 +54,9 @@
     "SLOWNESS": 1
 }
 ```
-- `"attributes"` — это список атрибутов, которые нужно изменить (атрибуты смотреть на `https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/attribute/Attribute.html`) и насколько: на 2 или на -3, как пример: "SCALE": -1 — отнимает 1 у SCALE.
+- `"attributes"` — это список атрибутов, которые нужно изменить (атрибуты смотреть на https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/attribute/Attribute.html) и насколько: на 2 или на -3, как пример: "SCALE": -1 — отнимает 1 у SCALE.
 
-- `"effects"` — это список эффектов, которые будут наложены (смотреть на `https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html`)  значение — это сила эффекта. 
+- `"effects"` — это список эффектов, которые будут наложены (смотреть на https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html)  значение — это сила эффекта. 
 
 поля (`"attributes"`, `"effects"`) могут отсутствовать. 
 
@@ -74,11 +74,14 @@
     "material": "EMERALD",
     "rang": "D",
     "steal": true,
-    "itemModel": "w3s:crystals/all_crystals/jump_crystal"
+    "itemModel": "w3s:crystals/all_crystals/jump_crystal",
+    "pyramid": true
 }
 ```
-думаю, поля тут все интуитивно понятны. единственное, уточню: обязательным является только поле "id", всё остальное может отсутствовать.
-поле "steal", если равно true, позволяет забирать кристалл из меню (по умолчанию true). 
+думаю, поля тут все интуитивно понятны. единственное, уточню: обязательным является только поле `id`, всё остальное может отсутствовать.
+поле `steal`, если равно true, позволяет забирать кристалл из меню (по умолчанию `true`). 
+поле `pyramid`, если равно true, позволяет устанавливать в 4 слот (кристал расы) (по умолчанию `false`).
+
 
 также у кристалла может быть поле "reception". 
 ```json
@@ -228,7 +231,7 @@
 
 "ingredients" — список ингредиентов и их количество, которые нужно добавить в котёл, чтобы получить кристалл (если кликнуть пустой рукой — кристалл очистится, а также при перезапуске сервера котлы очищаются). 
 
-как ингредиенты здесь используются `id` предметов, которые могут быть кристаллами (их поле `"id"`) или обычными предметами (может вообще не быть кристалла в рецепте). обычные предметы смотреть на `https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html` .  
+как ингредиенты здесь используются `id` предметов, которые могут быть кристаллами (их поле `"id"`) или обычными предметами (может вообще не быть кристалла в рецепте). обычные предметы смотреть на https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html .  
 
 на этом с алхимией всё. 
 
@@ -257,15 +260,19 @@
             "time": 90 
         }
     ]
-}
+},
+"onActivationCmds": [
+    "say {nick} pupu",
+    "say {nick} pupu {nick}"
+]
 ```
 
-тут `"attributes"` так же, как и в `negativeEffects`, означает, насколько нужно изменить соответствующий атрибут (дублирую ссылку на атрибуты: `https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/attribute/Attribute.html`).
+- тут `"attributes"` так же, как и в `negativeEffects`, означает, насколько нужно изменить соответствующий атрибут (дублирую ссылку на атрибуты: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/attribute/Attribute.html).
 
-`"effects"` — это эффекты зелий и их уровень (`https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html`).
+- `"effects"` — это эффекты зелий и их уровень (https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffectType.html).
 
 - `"onClickEffects"` - эффекты которые будут наложены при клики или ударе  по `LivingEntity` 
-
+- `"onActivationCmds"` - команды выплняющиеся при установки кристала (`{nick}` заменяется на ник игрока пользующегося кристалом).
 
 **команды:**
 
