@@ -1,5 +1,6 @@
 package com.sch.EventListeners;
 
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -173,6 +174,7 @@ public class EventListener implements Listener {
 
     @EventHandler
     public void onItemConsume(PlayerItemConsumeEvent event) {
+        if(event.getItem().getType() != Material.MILK_BUCKET) return;
         PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
         pd.ReloadCrystal();
     }

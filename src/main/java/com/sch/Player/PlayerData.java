@@ -302,6 +302,10 @@ public class PlayerData extends EventHandlerUtil {
                 && cursorItem!=null&&cursorItem.getItemMeta() != null && crystalManager.GetCrystalByID(cursorItem.getItemMeta().getItemName())!=null){
                     Crystal crystal = crystalManager.GetCrystalByID(cursorItem.getItemMeta().getItemName());
                     if(crystal.getPyramid())e.setCancelled(false); 
+            }else if(slot!=4 && !e.isShiftClick() 
+            && cursorItem!=null&&cursorItem.getItemMeta() != null && crystalManager.GetCrystalByID(cursorItem.getItemMeta().getItemName())!=null){
+                Crystal crystal = crystalManager.GetCrystalByID(cursorItem.getItemMeta().getItemName());
+                if(crystal.getPyramid())e.setCancelled(true); 
             }
             // System.out.println("AAAAAAAAAAAAAAAa");
             // System.out.println(clickedItem);
