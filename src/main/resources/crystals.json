@@ -1,0 +1,89 @@
+{
+    "crystalMenuName": "§x§A§A§A§A§A§A§l\uF803",
+    "rangs": {
+        "F": 1,
+        "D": 2,
+        "C": 3,
+        "B": 4,
+        "A": 5,
+        "S": 5
+    },
+    "negativeEffects": {
+        "15": { 
+            "effects": {
+                "SLOWNESS": 1
+            }
+        },
+        "18": {
+            "effects": {
+                "WEAKNESS": 0
+            }
+        },
+         "20": {
+            "effects": {
+                "SLOWNESS": 1
+            }
+        },
+         "30": {
+            "effects": {
+                "WEAKNESS": 1
+            }
+        },
+         "40": {
+            "effects": {
+                "mining_fatigue": 0
+            }
+        },
+        "45": {
+            "effects": {
+                "mining_fatigue": 1
+            }
+        }
+    },
+    "crystals": [
+        {
+            "id":   "base_crystal",
+            "displayName": "§x§F§F§F§F§F§F§lК§x§E§B§E§B§E§B§lр§x§D§8§D§8§D§8§lи§x§C§4§C§4§C§4§lс§x§D§3§D§3§D§3§lт§x§E§2§E§2§E§2§lа§x§F§0§F§0§F§0§lл§x§F§F§F§F§F§F§lл",
+            "lore": "§x§A§A§A§A§A§A§lОн чувствует весь этот мир",
+            "material": "EMERALD",
+            "rang": "F",
+            "steal": true,
+            "pyramid": true,
+            "itemModel": "w3s:crystals/basec",
+
+            "onActivationCmds": [
+                "say {nick} pupu",
+                "say {nick} pupu {nick}"
+            ]
+        },
+ 
+        {
+            "id": "poison_crystal_A",
+            "displayName": "Отпавляющий удар",
+            "lore": "§x§A§A§A§A§A§A§lПозволяет отравлять ударами",
+            "material": "EMERALD",
+            "rang": "A",
+            "steal": true,
+            "itemModel": "w3s:crystals/all_crystals/jump_crystal",
+            
+            "reception": {
+                "type": "alchemy",
+                "typeOfBoiler": "snow",
+                "ingredients": {
+                    "REDSTONE": 2
+                }
+            },
+
+            "attributes": {
+            },
+            "onClickEffects": {
+                "LClick": [
+                    {
+                       "POISON": 1,
+                       "time": 90 
+                    }
+                ]
+            }
+        }
+    ]
+}
