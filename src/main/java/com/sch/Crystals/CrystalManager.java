@@ -35,6 +35,7 @@ public class CrystalManager {
 
     private Crystal[] crystals_alchemy;
     private String crystalMenuName = "empty";
+    public int maximumThingsInTheCauldron = 1;
 
     private static CrystalManager self;
     private CrystalManager(){
@@ -57,6 +58,8 @@ public class CrystalManager {
             crystalConfig = new CrystalConfig();
         }
         crystalMenuName = crystalConfig.crystalMenuName;
+        maximumThingsInTheCauldron = crystalConfig.maximumThingsInTheCauldron;
+
         crystals = crystalConfig.crystals;
         rangs = crystalConfig.rangs;
         negativeEffects = crystalConfig.negativeEffects;
@@ -133,7 +136,7 @@ public class CrystalManager {
         }
     }
 
-    public void AddToCauldron(Location loc, ItemStack item){
+    public boolean AddToCauldron(Location loc, ItemStack item){
         // LinkedList<ItemStack> ll = cauldrons.getOrDefault(loc, null);
         // if(ll==null) {
         //     ll = new LinkedList<ItemStack>();
@@ -141,15 +144,20 @@ public class CrystalManager {
         // }
         // ll.add(item);
 
+        
         Map<String, Integer> ll = cauldrons.getOrDefault(loc, null);
         if(ll==null){
             ll = new HashMap<>();
             cauldrons.put(loc, ll);
         }
+        if(ll.size()>=maximumThingsInTheCauldron){
+            return false;
+        }
         String id = item.getItemMeta().getItemName().trim().toUpperCase();
         if(id.equals("")) id = item.getType().toString().toUpperCase();
         ll.put(id, ll.getOrDefault(id, 0)+1);
 
+        return true;
     }
     
     public Crystal GiveByAlchemy(Location location, Material cauldron_type){

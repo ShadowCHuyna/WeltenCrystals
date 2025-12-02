@@ -69,6 +69,9 @@ public class CrystalLoader {
         if(cmn==null) cmn = "empty";
         crystalConfig.crystalMenuName = cmn;
 
+        int maximumThingsInTheCauldron = getInt(rootNode, "maximumThingsInTheCauldron");
+        crystalConfig.maximumThingsInTheCauldron = maximumThingsInTheCauldron;
+
         return crystalConfig;
     } 
 
@@ -129,6 +132,11 @@ public class CrystalLoader {
     private static String getString(JsonObject obj, String key) {
         return obj.has(key) && obj.get(key).isJsonPrimitive() ?
                obj.getAsJsonPrimitive(key).getAsString() : null;
+    }
+
+    private static int getInt(JsonObject obj, String key) {
+        return obj.has(key) && obj.get(key).isJsonPrimitive() ?
+               obj.getAsJsonPrimitive(key).getAsInt() : null;
     }
 
     private static boolean getBoolean(JsonObject obj, String key){return getBoolean(obj, key, true);}

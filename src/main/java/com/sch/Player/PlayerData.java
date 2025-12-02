@@ -201,10 +201,10 @@ public class PlayerData extends EventHandlerUtil {
             
 
             if(player.getInventory().getItemInMainHand().getItemMeta() !=null && e.getHand() == EquipmentSlot.HAND){
-                crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), player.getInventory().getItemInMainHand());
+                if(!crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), player.getInventory().getItemInMainHand())) return;
                 player.getInventory().getItemInMainHand().subtract();
             }else if(inOffHand().getItemMeta()!=null && e.getHand() == EquipmentSlot.OFF_HAND){
-                crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), inOffHand());
+                if(!crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), inOffHand())) return;
                 inOffHand().subtract();
             }
             giveCrystalByAlchemy(e.getClickedBlock().getLocation(), e.getClickedBlock().getType());
@@ -223,6 +223,31 @@ public class PlayerData extends EventHandlerUtil {
             && player.getInventory().getItemInMainHand().getItemMeta() ==null;
         }, ()->{
             PlayerInteractEvent e = (PlayerInteractEvent)state.event(States.CLICK);
+
+            Map<String, Integer> cc = crystalManager.GetCrystalsInCauldron(e.getClickedBlock().getLocation()); 
+            // System.out.println(cc);
+            if(cc!=null){
+            for (Map.Entry<String, Integer> entry : cc.entrySet()) {
+                String key = entry.getKey();
+                Integer value = entry.getValue();
+            
+                Crystal c = crystalManager.GetCrystalByID(key); 
+                if(c!=null){
+                    ItemStack cis = c.toItemStack();
+                    cis = cis.add(value-1);
+                    player.getInventory().addItem(cis);
+                    continue;
+                }
+                Material material = Material.getMaterial(key);
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(new ItemStack(material, value));
+                leftovers.values().forEach(leftover ->
+                        player.getWorld().dropItemNaturally(player.getLocation(), leftover)
+                );
+
+            }
+            }
+            
+
             crystalManager.ClearCauldron(e.getClickedBlock().getLocation());
             
             // if(e.getClickedBlock().getType() == Material.LAVA_CAULDRON)
@@ -236,6 +261,8 @@ public class PlayerData extends EventHandlerUtil {
             else if(e.getClickedBlock().getType() == Material.POWDER_SNOW_CAULDRON)
             player.getWorld().spawnParticle(Particle.SNOWFLAKE, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
         
+
+            // System.out.println(crystalManager.GetCrystalsInCauldron(e.getClickedBlock().getLocation()));
         });
 
 
@@ -283,6 +310,8 @@ public class PlayerData extends EventHandlerUtil {
             if(
                 (clickedItem!=null&&clickedItem.getItemMeta() != null && crystalManager.GetCrystalByID(clickedItem.getItemMeta().getItemName())!=null)
                 || (cursorItem!=null&&cursorItem.getItemMeta() != null && crystalManager.GetCrystalByID(cursorItem.getItemMeta().getItemName())!=null)
+
+                && (clickedItem==null || cursorItem==null)
             ){
                 e.setCancelled(false);
                 ItemStack item;
@@ -314,6 +343,7 @@ public class PlayerData extends EventHandlerUtil {
             // System.out.println(e.getAction());
             // System.out.println(e.getClick());
             // System.out.println(e);
+            // System.out.println("======================");
             // System.out.println();
         });
         addEventHandler(()->{

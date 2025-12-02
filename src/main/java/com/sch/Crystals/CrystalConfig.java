@@ -12,6 +12,7 @@ public class CrystalConfig {
     public Map<Double, NegativeEffect> negativeEffects = new HashMap<>();
     public Crystal[] crystals = new Crystal[0];
     public String crystalMenuName = "menu";
+    public int maximumThingsInTheCauldron = 1;
     
     public CrystalConfig(){}
 }
