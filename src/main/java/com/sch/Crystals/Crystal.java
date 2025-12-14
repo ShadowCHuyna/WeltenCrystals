@@ -59,6 +59,13 @@ public class Crystal {
     private String[] cmds = new String[0];
     private boolean pyramid = false;
 
+    public boolean CheckItem(ItemStack item){
+        String id = item.getItemMeta().getItemName().trim().toUpperCase();
+        if(id.equals("")) id = item.getType().toString().toUpperCase();
+
+        return crystalAlchemy.containsKey(id);
+    }
+
     public boolean CheckAlchemy(Map<String, Integer> items, Material cauldron_type){
         if (crystalAlchemy==null) return false;
         if(cauldron_type!=this.cauldron_type) return false;

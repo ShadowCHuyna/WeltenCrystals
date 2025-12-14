@@ -84,7 +84,27 @@
                     }
                 ]
             }
+        },
+        {
+            "id": "poison_crystal_B",
+            "displayName": "Отпавляющий удар B",
+            "lore": "§x§A§A§A§A§A§A§lПозволяет отравлять ударами B",
+            "material": "EMERALD",
+            "rang": "A",
+            "steal": true,
+            "itemModel": "w3s:crystals/all_crystals/jump_crystal",
+            
+            "reception": {
+                "type": "alchemy",
+                "typeOfBoiler": "snow",
+                "ingredients": {
+                    "poison_crystal_A": 2
+                }
+            },
+            "attributes": {
+                "MAX_HEALTH": 30
+            }
         }
     ],
-    "maximumThingsInTheCauldron": 1
+    "maximumThingsInTheCauldron": 10
 }

@@ -173,6 +173,14 @@ public class CrystalManager {
         }
         return null;
     }
+    public boolean CheckItemInHand(ItemStack item){
+        if(crystals_alchemy==null||item==null)return false;
+        for (Crystal crystal : crystals_alchemy) {
+            if(crystal.CheckItem(item)) return true;
+        }
+
+        return false;
+    }
     public void ClearCauldron(Location location){
         cauldrons.put(location, null);
     }

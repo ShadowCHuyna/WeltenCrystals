@@ -191,6 +191,19 @@ public class PlayerData extends EventHandlerUtil {
             Block c = e.getClickedBlock().getRelative(BlockFace.DOWN);
             if(c.getType()!=Material.CRYING_OBSIDIAN) return;
 
+
+            if(player.getInventory().getItemInMainHand().getItemMeta() !=null && e.getHand() == EquipmentSlot.HAND){
+                if(!crystalManager.CheckItemInHand(player.getInventory().getItemInMainHand())) return;
+                if(!crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), player.getInventory().getItemInMainHand())) return;
+                player.getInventory().getItemInMainHand().subtract();
+            }else if(inOffHand().getItemMeta()!=null && e.getHand() == EquipmentSlot.OFF_HAND){
+                if(!crystalManager.CheckItemInHand(inOffHand())) return;
+                if(!crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), inOffHand())) return;
+                inOffHand().subtract();
+            }else{
+                return;
+            }
+
             // player.getWorld().spawnParticle(Particle.COMPOSTER, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
             if(e.getClickedBlock().getType() == Material.LAVA_CAULDRON)
             player.getWorld().spawnParticle(Particle.LAVA, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
@@ -199,14 +212,8 @@ public class PlayerData extends EventHandlerUtil {
             else if(e.getClickedBlock().getType() == Material.POWDER_SNOW_CAULDRON)
             player.getWorld().spawnParticle(Particle.SNOWFLAKE, e.getClickedBlock().getLocation().clone().add(0.5, 0.5, 0.5), 20, 0.25, 1.0, 0.25, 0.0);
             
+            
 
-            if(player.getInventory().getItemInMainHand().getItemMeta() !=null && e.getHand() == EquipmentSlot.HAND){
-                if(!crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), player.getInventory().getItemInMainHand())) return;
-                player.getInventory().getItemInMainHand().subtract();
-            }else if(inOffHand().getItemMeta()!=null && e.getHand() == EquipmentSlot.OFF_HAND){
-                if(!crystalManager.AddToCauldron(e.getClickedBlock().getLocation(), inOffHand())) return;
-                inOffHand().subtract();
-            }
             giveCrystalByAlchemy(e.getClickedBlock().getLocation(), e.getClickedBlock().getType());
         });
 
@@ -474,7 +481,7 @@ public class PlayerData extends EventHandlerUtil {
         });
     }
     
-
+{
     addEventHandler(()->{
         return state.Swap;
     }, ()->{
@@ -510,7 +517,12 @@ public class PlayerData extends EventHandlerUtil {
             c.crystal.ClickActivation(false, entity);
         }
     });
+}
+    }
 
+    boolean CheckItemInHand(ItemStack item){
+
+        return false;
     }
 
     void giveCrystalByAlchemy(Location location, Material cauldron_type){
@@ -547,6 +559,7 @@ public class PlayerData extends EventHandlerUtil {
 
         for (GetCrystalsC c : activeCrystals) {
             try {
+                c.crystal.Deactivation(player);
                 c.crystal.Activation(player);
             } catch (Exception e) {
                 // TODO: handle exception
