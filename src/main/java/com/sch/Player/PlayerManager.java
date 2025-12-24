@@ -1,5 +1,6 @@
 package com.sch.Player;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -28,5 +29,9 @@ public class PlayerManager {
 
     public void Unload(UUID uuid){
         players.remove(uuid);
+    }
+
+    public Collection<PlayerData> GetPlayers(){
+        return players.values();
     }
 }

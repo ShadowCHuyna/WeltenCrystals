@@ -165,11 +165,10 @@ public class Crystal {
         // System.err.println(id + ": Deactivation");
         if (attributes != null) {
             for (Map.Entry<Attribute, Double> entry : attributes.entrySet()) {
-                Attribute attr = entry.getKey();//Attribute.valueOf(entry.getKey());
-                // player.getAttribute(attr).setBaseValue(player.getAttribute(attr).getBaseValue() - entry.getValue());
-                // player.getAttribute(attr).addModifier(new AttributeModifier(entry.getKey().name(), -entry.getValue(), Operation.ADD_NUMBER));
-                AttributeModifier m = modifiers.get(entry.getKey());
-                player.getAttribute(attr).removeModifier(m.getUniqueId());
+                Attribute attr = entry.getKey();
+                AttributeModifier m = modifiers.get(attr);
+                // player.getAttribute(attr).removeModifier(m.getUniqueId());
+                player.getAttribute(attr).removeModifier(m);
             }
         }
 

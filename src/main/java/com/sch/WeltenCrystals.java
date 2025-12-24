@@ -36,6 +36,8 @@ import com.sch.Commands.RemoveCrystal;
 import com.sch.Commands.SetCrystal;
 import com.sch.Crystals.CrystalManager;
 import com.sch.EventListeners.EventListener;
+import com.sch.Player.PlayerData;
+import com.sch.Player.PlayerManager;
 
 
 public class WeltenCrystals extends JavaPlugin {
@@ -109,6 +111,15 @@ public class WeltenCrystals extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EventListener(), this);
         
         RegCommands();
+    }
+
+    @Override
+    public void onDisable() {
+        DrawLogo();
+        System.out.println("Disable WeltenCrystals!!!");
+        for (PlayerData pd : PlayerManager.PickMe().GetPlayers()) {
+            pd.DeactivationCrystal();
+        }
     }
 
 

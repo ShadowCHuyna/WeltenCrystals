@@ -478,6 +478,8 @@ public class PlayerData extends EventHandlerUtil {
             }
             negativePoints = crystalManager.CountRangs(crystals);
             activeCrystals = crystalsC;
+
+            ReloadCrystal();
         });
     }
     
@@ -518,11 +520,6 @@ public class PlayerData extends EventHandlerUtil {
         }
     });
 }
-    }
-
-    boolean CheckItemInHand(ItemStack item){
-
-        return false;
     }
 
     void giveCrystalByAlchemy(Location location, Material cauldron_type){
@@ -571,6 +568,16 @@ public class PlayerData extends EventHandlerUtil {
             crystalManager.ActivationNegativeEffects(player, negativePoints);
         } catch (Exception e) {
             // TODO: handle exception
+        }
+    }
+
+    public void DeactivationCrystal(){
+        for (GetCrystalsC c : activeCrystals) {
+            try {
+                c.crystal.Deactivation(player);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
     

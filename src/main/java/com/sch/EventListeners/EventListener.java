@@ -9,6 +9,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -53,6 +54,9 @@ public class EventListener implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event){
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        pd.DeactivationCrystal();
+
         playerManager.Unload(event.getPlayer().getUniqueId());
     }
 
@@ -66,6 +70,12 @@ public class EventListener implements Listener {
     public void onPlayerPostRespawnEvent(PlayerPostRespawnEvent event){
         PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
         pd.ReloadCrystal();
+    }
+
+    @EventHandler
+    public void onPlayerDeath(PlayerDeathEvent event) {
+        PlayerData pd = playerManager.GetPlayer(event.getPlayer().getUniqueId());
+        pd.DeactivationCrystal();
     }
 
     @EventHandler
